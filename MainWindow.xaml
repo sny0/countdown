@@ -221,6 +221,9 @@
         </Button>
       </Grid>
 
+      <Button x:Name="DisplayVisibilityButton" Content="数字を隠す" Height="30" Margin="0,8,0,0"
+              HorizontalAlignment="Right" Style="{StaticResource PillButton}" Click="ToggleDisplayVisibility" />
+
       <Border x:Name="SettingsPanel" Visibility="Collapsed" CornerRadius="12" Background="#202A37"
               BorderThickness="1" BorderBrush="#39485A" Padding="12" Margin="0,12,0,0">
         <TabControl Style="{StaticResource SettingsTabs}" ItemContainerStyle="{StaticResource SettingsTab}">

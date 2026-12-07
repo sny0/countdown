@@ -365,6 +365,19 @@ namespace Countdown
             Close();
         }
 
+        private void ToggleDisplayVisibility(object sender, RoutedEventArgs e)
+        {
+            if (displayWindow.IsVisible)
+            {
+                displayWindow.Hide();
+                DisplayVisibilityButton.Content = "数字を表示";
+                return;
+            }
+
+            displayWindow.Show();
+            DisplayVisibilityButton.Content = "数字を隠す";
+        }
+
         private void KeepSettingsOnScreen(object sender, SizeChangedEventArgs e)
         {
             if (!IsLoaded || !e.HeightChanged || SettingsPanel?.Visibility != Visibility.Visible)

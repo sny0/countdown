@@ -40,7 +40,11 @@
             TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="Grayscale">
         <Border x:Name="Backdrop" Background="#151C26" CornerRadius="19" />
         <TextBlock x:Name="TimeText" FontFamily="Bahnschrift, Segoe UI" FontWeight="SemiBold"
-                   VerticalAlignment="Center" HorizontalAlignment="Center" Cursor="SizeAll" />
+                   VerticalAlignment="Center" HorizontalAlignment="Center" TextAlignment="Center" Cursor="SizeAll">
+          <TextBlock.RenderTransform>
+            <TranslateTransform x:Name="TimeOffset" />
+          </TextBlock.RenderTransform>
+        </TextBlock>
       </Grid>
     </Viewbox>
 

@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -31,19 +32,45 @@ namespace Countdown
         public DisplayWindow()
         {
             InitializeComponent();
+            Loaded += (sender, args) => CenterTimeText(VisualTreeHelper.GetDpi(TimeText).PixelsPerDip);
+            DpiChanged += (sender, args) => CenterTimeText(args.NewDpi.PixelsPerDip);
         }
 
         internal void SetTime(string text, bool showHours)
         {
+            double fontSize = showHours ? 60 : 78;
+            if (TimeText.Text == text && TimeText.FontSize == fontSize)
+            {
+                return;
+            }
+
             TimeText.Text = text;
-            TimeText.FontSize = showHours ? 60 : 78;
+            TimeText.FontSize = fontSize;
+            CenterTimeText(VisualTreeHelper.GetDpi(TimeText).PixelsPerDip);
+        }
+
+        private void CenterTimeText(double pixelsPerDip)
+        {
+            if (string.IsNullOrEmpty(TimeText.Text))
+            {
+                return;
+            }
+
+            var typeface = new Typeface(TimeText.FontFamily, TimeText.FontStyle, TimeText.FontWeight, TimeText.FontStretch);
+            var formatted = new FormattedText(TimeText.Text, CultureInfo.InvariantCulture, TimeText.FlowDirection,
+                typeface, TimeText.FontSize, Brushes.White, null, TextOptions.GetTextFormattingMode(TimeText), pixelsPerDip);
+            Rect glyphs = formatted.BuildGeometry(new Point()).Bounds;
+
+            // Center the visible glyphs within the text block's already centered layout box.
+            TimeOffset.X = (formatted.Width - glyphs.Width) / 2 - glyphs.Left;
+            TimeOffset.Y = (formatted.Height - glyphs.Height) / 2 - glyphs.Top;
         }
 
         internal void SetDigitScale(int percent, Rect? controlsBounds)
         {
             Rect area = GetWorkArea();
             ApplyDigitScale(percent, area);
-            if (!IsVisible)
+            if (double.IsNaN(Left) || double.IsNaN(Top))
             {
                 return;
             }
@@ -167,7 +194,11 @@ namespace Countdown
         internal FontWeight DigitWeight
         {
             get => TimeText.FontWeight;
-            set => TimeText.FontWeight = value;
+            set
+            {
+                TimeText.FontWeight = value;
+                CenterTimeText(VisualTreeHelper.GetDpi(TimeText).PixelsPerDip);
+            }
         }
 
         internal void SetDigitShadow(double opacity, double blurRadius)
